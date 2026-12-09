@@ -216,6 +216,9 @@ if (isset($_GET['sim']) && $method === 'GET') {
             out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_antes',
                 'mensaje' => ($ev['vigencia']['mensaje_antes'] ?? '') ?: 'Próximamente']));
         case 'vigencia_expirada':
+            if (empty($ev['vigencia']['mensaje_despues']) && !empty($ev['despedida']['activo'])) {
+                out(array_merge($base, ['ok' => true, 'tipo' => 'despedida', 'despedida' => $ev['despedida']]));
+            }
             out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_expirada',
                 'mensaje' => ($ev['vigencia']['mensaje_despues'] ?? '') ?: 'Esta invitación ya no está disponible']));
     }
@@ -232,9 +235,13 @@ if ($method === 'GET') {
              'tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []]);
     }
     if (!empty($vig['fin']) && ($ts = strtotime($vig['fin'])) !== false && $ts < $now) {
-        out(['ok' => true, 'tipo' => 'vigencia_expirada',
-             'mensaje' => $vig['mensaje_despues'] ?: 'Esta invitación ya no está disponible',
-             'tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []]);
+        $base = ['tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []];
+        /* Sin mensaje_despues: usar la despedida configurada si está activa */
+        if (empty($vig['mensaje_despues']) && !empty($ev['despedida']['activo'])) {
+            out(array_merge($base, ['ok' => true, 'tipo' => 'despedida', 'despedida' => $ev['despedida']]));
+        }
+        out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_expirada',
+             'mensaje' => $vig['mensaje_despues'] ?: 'Esta invitación ya no está disponible']));
     }
 
     $guest = checkAccess($ev, $_GET['para'] ?? '', $_GET['codigo'] ?? '');
