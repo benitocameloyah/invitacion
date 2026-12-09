@@ -711,6 +711,8 @@
   function load() {
     if (preview) return setTimeout(loadPreview); // después de que el script defina todo
     var q = { e: evento, para: para, codigo: codigo };
+    var sim = params.get('sim');
+    if (sim) q.sim = sim;
     try { if (localStorage.getItem('inv-admin-device')) q.nocount = 1; } catch (e) {}
     fetch('api.php?' + new URLSearchParams(q))
       .then(function(r){ return r.json().then(function(d){ return { status: r.status, data: d }; }); })

@@ -206,6 +206,21 @@ if (!$ev) {
     out(['ok' => false, 'error' => 'not_found'], 404);
 }
 
+/* Simulación de pantallas especiales sin modificar datos (para pruebas) */
+if (isset($_GET['sim']) && $method === 'GET') {
+    $base = ['tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []];
+    switch ($_GET['sim']) {
+        case 'despedida':
+            out(array_merge($base, ['ok' => true, 'tipo' => 'despedida', 'despedida' => $ev['despedida'] ?? []]));
+        case 'vigencia_antes':
+            out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_antes',
+                'mensaje' => ($ev['vigencia']['mensaje_antes'] ?? '') ?: 'Próximamente']));
+        case 'vigencia_expirada':
+            out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_expirada',
+                'mensaje' => ($ev['vigencia']['mensaje_despues'] ?? '') ?: 'Esta invitación ya no está disponible']));
+    }
+}
+
 /* Invitación para un invitado: sin códigos ni lista de invitados */
 if ($method === 'GET') {
     /* Vigencia: acceso restringido por rango de fechas */
