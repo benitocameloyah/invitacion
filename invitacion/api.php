@@ -125,6 +125,19 @@ if (isset($_GET['resumen'])) {
     }, eventSlugs()));
 }
 
+/* Cambiar solo el flag cerrado sin tocar el resto del evento */
+if (isset($_GET['cerrar'])) {
+    requireAdmin();
+    if (!slugOk($e)) out(['ok' => false], 400);
+    $body    = json_decode(file_get_contents('php://input'), true) ?? [];
+    $cerrado = !empty($body['cerrado']);
+    updateData(path('evento', $e), function ($ev) use ($cerrado) {
+        $ev['cerrado'] = $cerrado;
+        return $ev;
+    });
+    out(['ok' => true]);
+}
+
 /* Leer / guardar / borrar evento completo */
 if (isset($_GET['admin'])) {
     requireAdmin();

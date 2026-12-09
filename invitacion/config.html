@@ -698,7 +698,7 @@
       : '¿Reabrir la invitación "' + current + '"?';
     if (!confirm(msg)) return;
     cfg.cerrado = closing;
-    api('api.php?admin&e=' + current, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
+    api('api.php?cerrar&e=' + current, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cerrado: closing }) })
       .then(function(r){
         if (r.ok) {
           saved = JSON.stringify(cfg);
