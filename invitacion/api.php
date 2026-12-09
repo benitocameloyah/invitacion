@@ -131,6 +131,17 @@ if (isset($_GET['admin'])) {
     if (!slugOk($e)) out(['ok' => false, 'error' => 'Nombre de evento inválido'], 400);
     $file = path('evento', $e);
     if ($method === 'POST' && isset($_GET['delete'])) {
+        $evData = readData($file);
+        if ($evData && !empty($evData['despedida']['activo'])) {
+            writeData(path('despedida', $e), [
+                'despedida' => $evData['despedida'],
+                'tema'      => $evData['tema']  ?? [],
+                'fondo'     => $evData['fondo'] ?? null,
+                'meta'      => $evData['meta']  ?? [],
+            ]);
+        } else {
+            @unlink(path('despedida', $e));
+        }
         @unlink($file);
         @unlink(path('respuestas', $e));
         @unlink(path('reset', $e));
@@ -189,7 +200,11 @@ if (isset($_GET['upload'])) {
 
 if ($e === '') $e = eventSlugs()[0] ?? '';
 $ev = slugOk($e) ? readData(path('evento', $e)) : null;
-if (!$ev) out(['ok' => false, 'error' => 'not_found'], 404);
+if (!$ev) {
+    $fw = slugOk($e) ? readData(path('despedida', $e)) : null;
+    if ($fw) out(array_merge($fw, ['ok' => true, 'tipo' => 'despedida']));
+    out(['ok' => false, 'error' => 'not_found'], 404);
+}
 
 /* Invitación para un invitado: sin códigos ni lista de invitados */
 if ($method === 'GET') {
