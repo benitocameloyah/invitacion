@@ -226,6 +226,17 @@ if (isset($_GET['sim']) && $method === 'GET') {
 
 /* Invitación para un invitado: sin códigos ni lista de invitados */
 if ($method === 'GET') {
+    /* Cierre manual por el administrador */
+    if (!empty($ev['cerrado'])) {
+        $base = ['tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []];
+        if (!empty($ev['despedida']['activo'])) {
+            out(array_merge($base, ['ok' => true, 'tipo' => 'despedida', 'despedida' => $ev['despedida']]));
+        }
+        $vig2 = $ev['vigencia'] ?? [];
+        out(array_merge($base, ['ok' => true, 'tipo' => 'vigencia_expirada',
+             'mensaje' => ($vig2['mensaje_despues'] ?? '') ?: 'Esta invitación ya no está disponible']));
+    }
+
     /* Vigencia: acceso restringido por rango de fechas */
     $vig = $ev['vigencia'] ?? [];
     $now = time();

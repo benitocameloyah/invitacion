@@ -248,6 +248,7 @@
     <div class="card-label">Evento</div>
     <div class="row">
       <select id="ev-select" aria-label="Evento a editar"></select>
+      <button class="btn" id="ev-toggle" type="button">Cerrar</button>
       <button class="btn danger" id="ev-delete" type="button">Eliminar</button>
     </div>
     <div class="field" style="margin-top:16px">
@@ -563,6 +564,7 @@
     renderGuests();
     renderGroups();
     renderBlocks();
+    updateToggleBtn();
   }
 
   function dirty() { return cfg && JSON.stringify(cfg) !== saved; }
@@ -667,6 +669,32 @@
   document.getElementById('ev-delete').addEventListener('click', function(){
     if (!current || !confirm('¿Eliminar el evento "' + current + '" y todas sus respuestas? No se puede deshacer.')) return;
     api('api.php?admin&delete&e=' + current, { method: 'POST' }).then(function(){ current = ''; cfg = null; start(); });
+  });
+
+  var toggleBtn = document.getElementById('ev-toggle');
+  function updateToggleBtn() {
+    if (!cfg) { toggleBtn.hidden = true; return; }
+    toggleBtn.hidden = false;
+    toggleBtn.textContent = cfg.cerrado ? 'Reabrir' : 'Cerrar';
+    toggleBtn.className   = cfg.cerrado ? 'btn danger' : 'btn';
+    toggleBtn.title       = cfg.cerrado ? 'La invitación está cerrada — los invitados ven la pantalla de despedida' : 'Cerrar la invitación sin eliminarla';
+  }
+  toggleBtn.addEventListener('click', function(){
+    if (!current || !cfg) return;
+    var closing = !cfg.cerrado;
+    var msg = closing
+      ? '¿Cerrar la invitación "' + current + '"? Los invitados verán la pantalla de despedida hasta que la reabras.'
+      : '¿Reabrir la invitación "' + current + '"?';
+    if (!confirm(msg)) return;
+    cfg.cerrado = closing;
+    api('api.php?admin&e=' + current, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) })
+      .then(function(r){
+        if (r.ok) {
+          saved = JSON.stringify(cfg);
+          updateToggleBtn();
+          flash('ok', closing ? 'Invitación cerrada' : 'Invitación reabierta');
+        }
+      });
   });
 
   if (pass) start(); else showLogin();
