@@ -291,6 +291,10 @@
   </div>
 
   <div class="savebar" id="savebar" hidden>
+    <div id="closed-notice" hidden style="background:#7a1010;color:#fff;padding:9px 16px;display:flex;align-items:center;gap:12px;font-family:var(--f-label);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #a01818;">
+      <span style="flex:1">⚠ Invitación cerrada — los visitantes ven la pantalla de despedida</span>
+      <button id="ev-reopen-quick" class="btn" type="button" style="color:#fff;border-color:rgba(255,255,255,.5);background:transparent;padding:5px 14px;font-size:11px;">Reabrir ahora</button>
+    </div>
     <div class="savebar-in">
       <button class="btn-save" id="btn-save">Guardar</button>
       <span class="save-msg" id="save-msg" role="status"></span>
@@ -671,14 +675,21 @@
     api('api.php?admin&delete&e=' + current, { method: 'POST' }).then(function(){ current = ''; cfg = null; start(); });
   });
 
-  var toggleBtn = document.getElementById('ev-toggle');
+  var toggleBtn   = document.getElementById('ev-toggle');
+  var closedNotice = document.getElementById('closed-notice');
   function updateToggleBtn() {
-    if (!cfg) { toggleBtn.hidden = true; return; }
-    toggleBtn.hidden = false;
-    toggleBtn.textContent = cfg.cerrado ? 'Reabrir' : 'Cerrar';
-    toggleBtn.className   = cfg.cerrado ? 'btn danger' : 'btn';
-    toggleBtn.title       = cfg.cerrado ? 'La invitación está cerrada — los invitados ven la pantalla de despedida' : 'Cerrar la invitación sin eliminarla';
+    var closed = !!(cfg && cfg.cerrado);
+    toggleBtn.hidden      = !cfg;
+    toggleBtn.textContent = closed ? 'Reabrir' : 'Cerrar';
+    toggleBtn.className   = closed ? 'btn danger' : 'btn';
+    toggleBtn.title       = closed
+      ? 'La invitación está cerrada — haz clic para reabrirla'
+      : 'Cerrar la invitación sin eliminarla';
+    closedNotice.hidden   = !closed;
   }
+  document.getElementById('ev-reopen-quick').addEventListener('click', function(){
+    toggleBtn.click();
+  });
   toggleBtn.addEventListener('click', function(){
     if (!current || !cfg) return;
     var closing = !cfg.cerrado;
