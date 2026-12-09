@@ -365,6 +365,16 @@
       ['visible', 'Mostrar pie de página', 'check'],
       ['texto', 'Texto', 'textarea']
     ]],
+    ['vigencia', 'Período de acceso', [
+      ['inicio', 'Fecha y hora de inicio', 'fecha',
+       'Antes de esta fecha los invitados verán el mensaje de "Próximamente". Vacío = sin límite de inicio.'],
+      ['fin', 'Fecha y hora de fin', 'fecha',
+       'Después de esta fecha los invitados verán el mensaje de expiración. Vacío = sin límite.'],
+      ['mensaje_antes', 'Mensaje antes del inicio', 'text',
+       'Texto que se muestra si alguien entra antes de la fecha de inicio. Vacío = "Próximamente"'],
+      ['mensaje_despues', 'Mensaje al expirar', 'text',
+       'Texto que se muestra después de la fecha de fin. Vacío = "Esta invitación ya no está disponible"']
+    ]],
     ['despedida', 'Página de despedida', [
       ['activo', 'Mostrar página de despedida al eliminar este evento', 'check',
        'Si está activada, al eliminar el evento los invitados que abran un link antiguo verán este mensaje en lugar de un error.'],

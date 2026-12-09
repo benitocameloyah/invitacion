@@ -208,6 +208,20 @@ if (!$ev) {
 
 /* Invitación para un invitado: sin códigos ni lista de invitados */
 if ($method === 'GET') {
+    /* Vigencia: acceso restringido por rango de fechas */
+    $vig = $ev['vigencia'] ?? [];
+    $now = time();
+    if (!empty($vig['inicio']) && ($ts = strtotime($vig['inicio'])) !== false && $ts > $now) {
+        out(['ok' => true, 'tipo' => 'vigencia_antes',
+             'mensaje' => $vig['mensaje_antes'] ?: 'Próximamente',
+             'tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []]);
+    }
+    if (!empty($vig['fin']) && ($ts = strtotime($vig['fin'])) !== false && $ts < $now) {
+        out(['ok' => true, 'tipo' => 'vigencia_expirada',
+             'mensaje' => $vig['mensaje_despues'] ?: 'Esta invitación ya no está disponible',
+             'tema' => $ev['tema'] ?? [], 'fondo' => $ev['fondo'] ?? null, 'meta' => $ev['meta'] ?? []]);
+    }
+
     $guest = checkAccess($ev, $_GET['para'] ?? '', $_GET['codigo'] ?? '');
 
     /* Registrar visita (las del navegador del admin no cuentan) */

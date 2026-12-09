@@ -681,17 +681,30 @@
     render(fill(cfg, guest));
   }
 
-  function renderFarewell(cfg) {
-    var t = cfg.tema || {};
-    applyTheme(t);
+  function applyThemeAndBg(cfg) {
+    applyTheme(cfg.tema || {});
     applyBackground(cfg.fondo);
     if (cfg.meta && cfg.meta.titulo) document.title = cfg.meta.titulo;
+  }
+
+  function renderFarewell(cfg) {
+    applyThemeAndBg(cfg);
     var d = cfg.despedida || {};
     document.getElementById('content').innerHTML =
       '<div class="confirmation" style="padding-top:28vh">' +
         '<div class="conf-ring" aria-hidden="true">✓</div>' +
         '<div class="conf-head">' + esc(d.titulo || 'Gracias') + '</div>' +
         (d.mensaje ? '<p class="conf-sub" style="margin-top:14px;max-width:360px;margin-inline:auto;white-space:pre-line">' + esc(d.mensaje) + '</p>' : '') +
+      '</div>';
+  }
+
+  function renderNotice(cfg) {
+    applyThemeAndBg(cfg);
+    var icon = cfg.tipo === 'vigencia_antes' ? '◷' : '✕';
+    document.getElementById('content').innerHTML =
+      '<div class="confirmation" style="padding-top:28vh">' +
+        '<div class="conf-ring" aria-hidden="true">' + icon + '</div>' +
+        '<div class="conf-head">' + esc(cfg.mensaje || '') + '</div>' +
       '</div>';
   }
 
@@ -706,6 +719,7 @@
         if (res.status === 404) return message('Invitación no encontrada');
         var cfg = res.data;
         if (cfg.tipo === 'despedida') return renderFarewell(cfg);
+        if (cfg.tipo === 'vigencia_antes' || cfg.tipo === 'vigencia_expirada') return renderNotice(cfg);
         evento = cfg.slug;
         prefix = 'inv-' + evento + '-' + para + '-';
         guest = cfg.invitado || {};
