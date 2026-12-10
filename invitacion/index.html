@@ -545,6 +545,88 @@
       body.layout-dividido .page-footer { margin-top: 80px; }
     }
 
+    /* ── Barra volver (desde selectiva) ── */
+    .back-bar {
+      margin-bottom: 24px; padding: 12px 0;
+      border-bottom: 1px solid var(--edge);
+    }
+    .back-link {
+      font-family: var(--f-label); font-size: 11px; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--accent); text-decoration: none; transition: color .15s;
+    }
+    .back-link:hover { color: var(--title); }
+
+    /* ── Invitación selectiva ── */
+    .sel-intro { text-align: center; padding-block: 32px 24px; }
+    .sel-intro h2 { font-family: var(--f-display); font-size: clamp(22px,6vw,32px); letter-spacing: .05em; color: var(--title); margin: 0 0 10px; }
+    .sel-intro p { font-size: 15px; color: var(--text-soft); margin: 0; }
+    .sel-grid { display: flex; flex-direction: column; gap: 20px; max-width: 560px; margin-inline: auto; }
+    .sel-card {
+      border: 1px solid var(--edge); background: color-mix(in srgb, var(--surface) 80%, transparent);
+      padding: 20px; transition: border-color .2s;
+    }
+    .sel-card:hover { border-color: var(--primary); }
+    .sel-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .sel-card-title { font-family: var(--f-display); font-size: 20px; letter-spacing: .05em; color: var(--title); flex: 1; margin: 0; }
+    .sel-card-img { width: 100%; max-height: 180px; object-fit: cover; display: block; margin-bottom: 14px; }
+    .sel-card-row { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+    .sel-card-label { font-family: var(--f-label); font-size: 10px; font-weight: 600; letter-spacing: .22em; color: var(--highlight); text-transform: uppercase; min-width: 50px; flex-shrink: 0; }
+    .sel-card-val { font-family: var(--f-label); font-size: 15px; font-weight: 600; color: var(--text); }
+    .sel-card-btns { display: flex; gap: 10px; margin-top: 16px; }
+    .sel-card-btns button { flex: 1; padding: 10px 16px; font-size: 13px; }
+    .sel-card.sel-yes { border-color: var(--accent); }
+    .sel-card.sel-no  { opacity: .6; }
+    .sel-badge {
+      font-family: var(--f-label); font-size: 10px; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; padding: 3px 8px; border: 1px solid currentColor; white-space: nowrap;
+    }
+    .sel-card.sel-yes .sel-badge { color: var(--accent); }
+    .sel-card.sel-no  .sel-badge { color: var(--text-soft); }
+    .sel-submit { max-width: 560px; margin: 24px auto 0; }
+    .sel-submit button { width: 100%; padding: 16px; font-size: 14px; }
+    .sel-hint { font-family: var(--f-label); font-size: 11px; letter-spacing: .1em; color: var(--text-soft); text-align: center; margin-bottom: 10px; }
+    .sel-ver {
+      display: block; text-align: center; text-decoration: none; margin-top: 16px;
+      padding: 12px 20px; background: var(--primary); color: var(--title);
+      border: 1px solid var(--primary-2);
+      font-family: var(--f-label); font-weight: 700; font-size: 13px;
+      letter-spacing: .16em; text-transform: uppercase;
+      transition: background .15s, transform .1s, box-shadow .15s;
+    }
+    .sel-ver:hover { background: var(--primary-2); transform: translateY(-2px); box-shadow: 0 6px 20px var(--glow); }
+
+    /* ── Disponibilidad ── */
+    .disp-block { text-align: center; }
+    .disp-block h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(22px,6vw,32px); letter-spacing: .05em; color: var(--title); margin: 0 0 10px; }
+    .disp-block h2::after { content: ''; display: block; width: 40px; height: 2px; margin: 14px auto 0; background: linear-gradient(90deg, var(--accent), var(--highlight)); }
+    .disp-desc { font-size: 15px; color: var(--text-soft); margin: 0 0 20px; }
+    .disp-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 24px; }
+    .disp-day {
+      display: flex; flex-direction: column; align-items: center; min-width: 60px;
+      padding: 12px 8px 10px; gap: 2px;
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
+      border: 1px solid var(--edge); color: var(--text);
+      cursor: pointer; transition: border-color .15s, background .15s, transform .1s;
+      font-family: var(--f-label);
+    }
+    .disp-day:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .disp-day.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .disp-wd { font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--text-soft); }
+    .disp-num { font-family: var(--f-display); font-size: 28px; line-height: 1.1; color: var(--title); }
+    .disp-mo { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--highlight); }
+    .disp-day.active .disp-wd { color: var(--accent); }
+    .disp-day.active .disp-num { color: var(--title); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); }
+    .disp-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .disp-btn { max-width: 300px; }
+    .disp-err { font-family: var(--f-label); font-size: 11px; letter-spacing: .1em; color: #e05050; margin: 0; animation: fade-up .2s ease-out; }
+    .disp-conf { text-align: center; padding-block: 20px; animation: fade-up .4s ease-out; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       html { scroll-behavior: auto; }
@@ -562,6 +644,9 @@
 <aside id="side"></aside>
 
 <main>
+  <div class="back-bar" id="back-bar" hidden>
+    <a class="back-link" id="back-link" href="">← Volver al menú</a>
+  </div>
   <div id="content"></div>
   <footer class="page-footer" id="page-footer" hidden></footer>
 </main>
@@ -642,11 +727,19 @@
   var params = new URLSearchParams(location.search);
   var evento = params.get('e') || '';
   var para   = params.get('para') || '';
+  var ref    = params.get('ref') || '';
   var codeKey = 'inv-code-' + evento + '-' + para;
   var codigo = '';
   try { codigo = sessionStorage.getItem(codeKey) || ''; } catch (e) {}
   var prefix = 'inv-' + evento + '-' + para + '-';
   var guest = {};
+
+  if (ref) {
+    var backBar  = document.getElementById('back-bar');
+    var backLink = document.getElementById('back-link');
+    backLink.href = 'index.html?e=' + encodeURIComponent(ref) + (para ? '&para=' + encodeURIComponent(para) : '');
+    backBar.hidden = false;
+  }
 
   function post(data) {
     if (preview) return Promise.resolve();
@@ -710,6 +803,12 @@
 
   function load() {
     if (preview) return setTimeout(loadPreview); // después de que el script defina todo
+    if (!evento) {
+      fetch('api.php?inicio').then(function(r){ return r.json(); }).then(function(d){
+        if (d.slug) { evento = d.slug; load(); } else { message('Invitación no encontrada'); }
+      }).catch(function(){ message('No se pudo cargar la invitación'); });
+      return;
+    }
     var q = { e: evento, para: para, codigo: codigo };
     var sim = params.get('sim');
     if (sim) q.sim = sim;
@@ -918,6 +1017,13 @@
     document.body.classList.add('layout-' + (split ? 'dividido' : 'centrado'));
     content.innerHTML = '';
     side.innerHTML = '';
+
+    if (cfg.selectiva && cfg.selectiva.tipo_invitacion === 'selectiva') {
+      renderSelectiva(cfg, content);
+      startParticles(cfg.particulas || {}, t);
+      return;
+    }
+
     secs.forEach(function(b, i){
       var fn = BLOCKS[b.tipo];
       if (!fn) return;
@@ -1048,6 +1154,96 @@
       }
       var timer = setInterval(tick, 1000);
       tick();
+    },
+
+    disponibilidad: function(b, el, i) {
+      var id = b.id || String(i);
+      var key = prefix + 'disp-' + id;
+      var prev = store(key);
+
+      var start = b.fecha_inicio ? new Date(b.fecha_inicio + 'T12:00:00') : null;
+      var end   = b.fecha_fin   ? new Date(b.fecha_fin   + 'T12:00:00') : null;
+      if (!start || !end || isNaN(start) || isNaN(end) || end < start) return;
+
+      var dates = [];
+      var d = new Date(start);
+      while (d <= end) { dates.push(new Date(d)); d.setDate(d.getDate() + 1); }
+      if (!dates.length) return;
+
+      el.className = 'disp-block';
+      var maxDias = b.max_dias != null ? +b.max_dias : 1;
+      var selected = (prev && prev.fechas) ? prev.fechas.slice() : [];
+
+      var DIAS  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      var MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+      function renderConf() {
+        var hasSelected = selected.length > 0;
+        el.innerHTML =
+          '<div class="disp-conf">' +
+            (b.titulo ? '<h2>' + esc(b.titulo) + '</h2>' : '') +
+            '<div class="conf-ring" aria-hidden="true">✓</div>' +
+            '<div class="conf-head">' + esc(b.confirmacion || 'Recibido') + '</div>' +
+            (b.mensaje ? '<p class="conf-sub" style="margin-top:10px">' + esc(b.mensaje) + '</p>' : '') +
+            (hasSelected ? '<p style="margin-top:14px;font-family:var(--f-label);font-size:14px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase">' + selected.map(function(s){
+              var dt = new Date(s + 'T12:00:00');
+              return DIAS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MESES[dt.getMonth()];
+            }).join(' · ') + '</p>' : '') +
+          '</div>';
+      }
+
+      if (prev && prev.done) { renderConf(); return; }
+
+      var chips = dates.map(function(dt){
+        var dateKey = dt.toISOString().slice(0, 10);
+        var active = selected.indexOf(dateKey) !== -1;
+        return '<button type="button" class="disp-day' + (active ? ' active' : '') + '" data-date="' + esc(dateKey) + '">' +
+          '<span class="disp-wd">' + DIAS[dt.getDay()] + '</span>' +
+          '<span class="disp-num">' + dt.getDate() + '</span>' +
+          '<span class="disp-mo">' + MESES[dt.getMonth()] + '</span>' +
+        '</button>';
+      }).join('');
+
+      el.innerHTML =
+        (b.titulo ? '<h2>' + esc(b.titulo) + '</h2>' : '') +
+        (b.descripcion ? '<p class="disp-desc">' + esc(b.descripcion) + '</p>' : '') +
+        '<div class="disp-grid">' + chips + '</div>' +
+        '<div class="disp-footer">' +
+          '<p class="disp-err" hidden>Selecciona al menos un día.</p>' +
+          '<button class="btn-send disp-btn">' + esc(b.boton || 'Confirmar') + '</button>' +
+        '</div>';
+
+      var dayBtns = el.querySelectorAll('.disp-day');
+      var errMsg  = el.querySelector('.disp-err');
+      var sendBtn = el.querySelector('.disp-btn');
+
+      dayBtns.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var date = btn.getAttribute('data-date');
+          var idx = selected.indexOf(date);
+          if (idx !== -1) {
+            selected.splice(idx, 1);
+            btn.classList.remove('active');
+          } else {
+            if (maxDias === 1) {
+              selected = [];
+              dayBtns.forEach(function(b){ b.classList.remove('active'); });
+            } else if (maxDias > 0 && selected.length >= maxDias) {
+              return;
+            }
+            selected.push(date);
+            btn.classList.add('active');
+          }
+          errMsg.hidden = true;
+        });
+      });
+
+      sendBtn.addEventListener('click', function(){
+        if (!selected.length) { errMsg.hidden = false; return; }
+        post({ tipo: 'disponibilidad', id: id, fechas: selected }).catch(function(){});
+        store(key, { done: true, fechas: selected });
+        renderConf();
+      });
     },
 
     separador: function(b, el) {
@@ -1239,6 +1435,80 @@
 
 
   /* ══════════════════════════════════════════════════
+     INVITACIÓN SELECTIVA
+  ══════════════════════════════════════════════════ */
+  function renderSelectiva(cfg, container) {
+    var slugs = (cfg.selectiva && cfg.selectiva.eventos_selectivos) || [];
+    if (!slugs.length) {
+      container.innerHTML = '<p class="eyebrow" style="text-align:center;padding-top:30vh">No hay eventos configurados.</p>';
+      return;
+    }
+
+    container.innerHTML = '<p class="eyebrow" style="text-align:center;padding-top:12vh">Cargando…</p>';
+
+    Promise.all(slugs.map(function(s){
+      return fetch('api.php?e=' + encodeURIComponent(s))
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    })).then(function(evCfgs) {
+      container.innerHTML = '';
+
+      var intro = document.createElement('div');
+      intro.className = 'sel-intro';
+      var introTitulo = (cfg.meta && cfg.meta.titulo) || '';
+      var introTexto = '';
+      (cfg.secciones || []).forEach(function(s){
+        if (s.tipo === 'texto' && !introTexto) introTexto = s.contenido || s.titulo || '';
+      });
+      intro.innerHTML =
+        (introTitulo ? '<h2>' + esc(introTitulo) + '</h2>' : '') +
+        '<p>' + esc(introTexto || 'Selecciona el evento al que deseas ir:') + '</p>';
+      container.appendChild(intro);
+
+      var grid = document.createElement('div');
+      grid.className = 'sel-grid';
+
+      var now = new Date();
+      evCfgs.forEach(function(evCfg, idx){
+        var slug = slugs[idx];
+        /* Ocultar si el evento ya expiró */
+        if (evCfg && evCfg.vigencia && evCfg.vigencia.fin && new Date(evCfg.vigencia.fin) < now) return;
+        var card = document.createElement('div');
+        card.className = 'sel-card';
+
+        var imgSrc = '', eventRows = [];
+        var title = (evCfg && evCfg.meta && evCfg.meta.titulo) || slug;
+
+        if (evCfg) {
+          (evCfg.secciones || []).forEach(function(s){
+            if (s.tipo === 'imagen' && !imgSrc && s.src) imgSrc = s.src;
+            if (s.tipo === 'evento') eventRows = s.filas || [];
+          });
+        }
+
+        /* Link al evento: pasa ref=este_evento para que el evento muestre el botón "Volver" */
+        var href = 'index.html?e=' + encodeURIComponent(slug) +
+                   '&ref=' + encodeURIComponent(evento) +
+                   (para ? '&para=' + encodeURIComponent(para) : '');
+
+        var html = '';
+        if (imgSrc) html += '<img class="sel-card-img" src="' + esc(imgSrc) + '" alt="' + esc(title) + '">';
+        html += '<div class="sel-card-header"><span class="sel-card-title">' + esc(title) + '</span></div>';
+        if (eventRows.length) {
+          html += eventRows.filter(function(r){ return r.etiqueta || r.valor; }).map(function(r){
+            return '<div class="sel-card-row"><span class="sel-card-label">' + esc(r.etiqueta) + '</span><span class="sel-card-val">' + esc(r.valor) + '</span></div>';
+          }).join('');
+        }
+        html += '<a class="sel-ver" href="' + esc(href) + '">Ver evento →</a>';
+        card.innerHTML = html;
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════
      PARTÍCULAS
   ══════════════════════════════════════════════════ */
   var GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᛤᛥᛦ'.split('');
@@ -1251,7 +1521,8 @@
     hojas:     { chars: ['🍂','🍁','🍃'],      spawn: 'top',    speed: 1,   size: [14, 26], sway: 1.5, spin: 1 },
     confeti:   { chars: null,                 spawn: 'top',    speed: 1.8, size: [5, 10],  sway: .8,  spin: 1 },
     corazones: { chars: ['♥','❤'],            spawn: 'bottom', speed: .7,  size: [10, 26], sway: 1 },
-    burbujas:  { chars: ['○','◦'],            spawn: 'bottom', speed: .6,  size: [12, 30], sway: .6 }
+    burbujas:  { chars: ['○','◦'],            spawn: 'bottom', speed: .6,  size: [12, 30], sway: .6 },
+    polvo:     { chars: ['·','•','∙','°'],    spawn: 'any',    speed: .12, size: [1, 4],   life: [100, 300], sway: .4 }
   };
 
   function startParticles(p, theme) {

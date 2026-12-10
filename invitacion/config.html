@@ -248,8 +248,15 @@
     <div class="card-label">Evento</div>
     <div class="row">
       <select id="ev-select" aria-label="Evento a editar"></select>
+      <button class="btn icon" id="ev-rename" type="button" title="Renombrar evento">✎</button>
+      <button class="btn" id="ev-inicio" type="button" title="Usar como página de inicio (index.html sin ?e=)">★ Inicio</button>
       <button class="btn" id="ev-toggle" type="button">Cerrar</button>
       <button class="btn danger" id="ev-delete" type="button">Eliminar</button>
+    </div>
+    <div class="row" id="ev-rename-row" hidden style="margin-top:8px">
+      <input type="text" id="ev-rename-input" placeholder="Nombre visible del evento">
+      <button class="btn" id="ev-rename-save" type="button">Guardar</button>
+      <button class="btn icon" id="ev-rename-cancel" type="button">✕</button>
     </div>
     <div class="field" style="margin-top:16px">
       <label class="field-label" for="ev-new">Nuevo evento</label>
@@ -326,11 +333,13 @@
      Campo: [clave, etiqueta, tipo, extra]
      tipos: text, textarea, color, number, check, select, media, lista, filas
   ══════════════════════════════════════════════════ */
-  var PARTICULAS = ['ninguna','runas','estrellas','nieve','hojas','confeti','corazones','burbujas'];
+  var PARTICULAS = ['ninguna','runas','estrellas','nieve','hojas','confeti','corazones','burbujas','polvo'];
 
   var GROUPS = [
     ['meta', 'General', [
-      ['titulo', 'Título de la pestaña del navegador', 'text']
+      ['titulo', 'Título de la pestaña del navegador', 'text'],
+      ['url_base', 'URL de publicación', 'text',
+       'URL donde estará publicada la invitación, ej: https://www.dexterrock.com o https://www.dexterrock.com/peliculas. Vacío = usa la dirección actual del navegador.']
     ]],
     ['tema', 'Colores y fuentes', [
       ['fondo', 'Fondo', 'color'], ['superficie', 'Tarjetas', 'color'], ['borde', 'Bordes', 'color'],
@@ -379,6 +388,12 @@
        'Texto que se muestra si alguien entra antes de la fecha de inicio. Vacío = "Próximamente"'],
       ['mensaje_despues', 'Mensaje al expirar', 'text',
        'Texto que se muestra después de la fecha de fin. Vacío = "Esta invitación ya no está disponible"']
+    ]],
+    ['selectiva', 'Invitación selectiva', [
+      ['tipo_invitacion', 'Tipo', 'select', ['normal', 'selectiva'],
+       'Normal: una sola invitación para un evento. Selectiva: el invitado puede indicar a cuáles de los eventos que elijas quiere asistir.'],
+      ['eventos_selectivos', 'Eventos a mostrar', 'eventos_lista',
+       'Los invitados verán estos eventos y podrán indicar a cuáles van a asistir.']
     ]],
     ['despedida', 'Página de despedida', [
       ['activo', 'Mostrar página de despedida al eliminar este evento', 'check',
@@ -470,6 +485,16 @@
       ['fecha', 'Fecha y hora objetivo', 'fecha', 'Se guarda con tu zona horaria: todos los invitados ven el mismo tiempo restante, estén donde estén.'],
       ['mensaje_final', 'Mensaje al llegar a cero', 'text']
     ], { titulo: 'Faltan', fecha: '', mensaje_final: '¡Llegó el día!' }],
+    disponibilidad: ['Disponibilidad (elige fecha)', [
+      ['titulo', 'Título', 'text'],
+      ['descripcion', 'Descripción', 'textarea'],
+      ['fecha_inicio', 'Primera fecha disponible', 'fecha_solo'],
+      ['fecha_fin', 'Última fecha disponible', 'fecha_solo'],
+      ['max_dias', 'Máximo de días a elegir (1 = solo uno, 0 = sin límite)', 'number'],
+      ['boton', 'Texto del botón', 'text'],
+      ['confirmacion', 'Título de confirmación', 'text'],
+      ['mensaje', 'Mensaje de confirmación', 'text']
+    ], { titulo: '¿Qué día te queda bien?', descripcion: '', fecha_inicio: '', fecha_fin: '', max_dias: 1, boton: 'Confirmar', confirmacion: 'Recibido', mensaje: '¡Nos vemos pronto!' }],
     separador: ['Separador', [], {}]
   };
 
@@ -555,12 +580,33 @@
     });
   }
 
+  function hexToRgb(hex) {
+    if (!hex) return null;
+    hex = hex.replace('#','');
+    if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+    return parseInt(hex.slice(0,2),16)+','+parseInt(hex.slice(2,4),16)+','+parseInt(hex.slice(4,6),16);
+  }
+
+  function applyEventColors(tema) {
+    var r = document.documentElement.style;
+    if (tema.primario)  r.setProperty('--doom',       tema.primario);
+    if (tema.acento)    r.setProperty('--doom-bright', tema.acento);
+    if (tema.acento)    r.setProperty('--doom-mid',    tema.acento);
+    var rgb = hexToRgb(tema.acento);
+    if (rgb) r.setProperty('--doom-glow', 'rgba('+rgb+',.3)');
+  }
+
   function setCfg(data) {
     cfg = data || {};
     GROUPS.forEach(function(g){ cfg[g[0]] = cfg[g[0]] || {}; });
     cfg.secciones = cfg.secciones || [];
     cfg.invitados = cfg.invitados || [];
     saved = JSON.stringify(cfg);
+    applyEventColors(cfg.tema || {});
+    var viewUrl = 'index.html?e=' + encodeURIComponent(current);
+    [].forEach.call(document.querySelectorAll('a[href^="index.html"]'), function(a){
+      a.href = viewUrl;
+    });
     fillGuestSelect();
     refreshPreview();
     document.getElementById('editor').hidden = false;
@@ -675,6 +721,70 @@
     api('api.php?admin&delete&e=' + current, { method: 'POST' }).then(function(){ current = ''; cfg = null; start(); });
   });
 
+  var inicioBtn = document.getElementById('ev-inicio');
+  function refreshInicioBtn(defaultSlug) {
+    inicioBtn.textContent = (defaultSlug && defaultSlug === current) ? '★ Es el inicio' : '★ Inicio';
+    inicioBtn.classList.toggle('active', !!(defaultSlug && defaultSlug === current));
+  }
+  /* Cargar estado inicial del botón al abrir un evento */
+  var _defaultSlug = '';
+  api('api.php?inicio').then(function(d){ _defaultSlug = d.slug || ''; refreshInicioBtn(_defaultSlug); });
+  evSel.addEventListener('change', function(){ refreshInicioBtn(_defaultSlug); });
+
+  inicioBtn.addEventListener('click', function(){
+    if (!current) return;
+    var newSlug = (_defaultSlug === current) ? '' : current;
+    api('api.php?inicio', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: newSlug })
+    }).then(function(r){
+      if (r.ok) {
+        _defaultSlug = newSlug;
+        refreshInicioBtn(_defaultSlug);
+        flash('ok', newSlug ? '"' + current + '" es ahora la página de inicio' : 'Página de inicio eliminada');
+      }
+    });
+  });
+
+  var renameRow    = document.getElementById('ev-rename-row');
+  var renameInput  = document.getElementById('ev-rename-input');
+
+  document.getElementById('ev-rename').addEventListener('click', function(){
+    if (!current || !cfg) return;
+    renameInput.value = (cfg.meta && cfg.meta.titulo) || current;
+    renameRow.hidden = false;
+    renameInput.focus();
+    renameInput.select();
+  });
+
+  document.getElementById('ev-rename-cancel').addEventListener('click', function(){
+    renameRow.hidden = true;
+  });
+
+  function saveRename() {
+    var newTitle = renameInput.value.trim();
+    if (!newTitle || !current || !cfg) return;
+    cfg.meta = cfg.meta || {};
+    cfg.meta.titulo = newTitle;
+    api('api.php?admin&e=' + current, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)
+    }).then(function(res){
+      if (res.ok) {
+        saved = JSON.stringify(cfg);
+        renameRow.hidden = true;
+        [].forEach.call(evSel.options, function(o){
+          if (o.value === current) o.textContent = current + ' — ' + newTitle + ' (' + (cfg.invitados || []).length + ' invitados)';
+        });
+        renderGroups();
+        flash('ok', 'Nombre actualizado');
+      } else {
+        flash('err', 'Error al guardar');
+      }
+    });
+  }
+
+  document.getElementById('ev-rename-save').addEventListener('click', saveRename);
+  renameInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') saveRename(); });
+
   var toggleBtn   = document.getElementById('ev-toggle');
   var closedNotice = document.getElementById('closed-notice');
   function updateToggleBtn() {
@@ -715,7 +825,13 @@
      INVITADOS
   ══════════════════════════════════════════════════ */
   function linkFor(g) {
-    var base = location.href.replace(/config\.html.*$/, '') + 'index.html?e=' + current;
+    var urlBase = cfg && cfg.meta && cfg.meta.url_base;
+    var base;
+    if (urlBase) {
+      base = urlBase.replace(/\/+$/, '') + '/index.html?e=' + current;
+    } else {
+      base = location.href.replace(/config\.html.*$/, '') + 'index.html?e=' + current;
+    }
     return g ? base + '&para=' + g.slug : base;
   }
 
@@ -847,9 +963,18 @@
       input = el('select', { id: id });
       extra.forEach(function(o){ input.appendChild(el('option', { value: o, textContent: o })); });
       input.value = obj[key] || extra[0];
-      input.addEventListener('change', function(){ obj[key] = input.value; });
+      input.addEventListener('change', function(){
+        obj[key] = input.value;
+        if (key === 'tipo_invitacion') {
+          var w = document.getElementById('selectiva-eventos-wrap');
+          if (w) w.hidden = input.value !== 'selectiva';
+        }
+      });
     } else if (type === 'color') {
       input = el('input', { type: 'color', id: id, value: obj[key] || '#000000' });
+      input.addEventListener('input', function(){ obj[key] = input.value; });
+    } else if (type === 'fecha_solo') {
+      input = el('input', { type: 'date', id: id, value: (obj[key] || '').slice(0, 10) });
       input.addEventListener('input', function(){ obj[key] = input.value; });
     } else if (type === 'fecha') {
       /* Guarda la hora local con su desfase (ej. 2026-12-16T18:30-06:00) para que sea la misma en cualquier país */
@@ -863,6 +988,34 @@
     } else if (type === 'number') {
       input = el('input', { type: 'number', id: id, value: obj[key] == null ? '' : obj[key], min: 0, max: 200 });
       input.addEventListener('input', function(){ obj[key] = input.value === '' ? 0 : +input.value; });
+    } else if (type === 'eventos_lista') {
+      var eContainer = el('div');
+      eContainer.id = 'selectiva-eventos-wrap';
+      eContainer.hidden = (obj.tipo_invitacion || 'normal') !== 'selectiva';
+      obj[key] = obj[key] || [];
+      var allEvs = [].filter.call(evSel.options, function(o){ return o.value !== current; });
+      if (!allEvs.length) {
+        eContainer.appendChild(el('span', { className: 'field-hint', textContent: 'No hay otros eventos. Crea más eventos para poder seleccionarlos.' }));
+      } else {
+        allEvs.forEach(function(opt){
+          var slug = opt.value;
+          var cbId = 'evsel-' + slug;
+          var checked = obj[key].indexOf(slug) !== -1;
+          var cb = el('input', { type: 'checkbox', id: cbId, checked: checked });
+          cb.addEventListener('change', function(){
+            var idx = obj[key].indexOf(slug);
+            if (cb.checked && idx === -1) obj[key].push(slug);
+            else if (!cb.checked && idx !== -1) obj[key].splice(idx, 1);
+          });
+          var lab = el('label', { className: 'check', htmlFor: cbId });
+          lab.style.marginBottom = '8px';
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode(' ' + opt.text));
+          eContainer.appendChild(lab);
+        });
+      }
+      wrap.appendChild(eContainer);
+      return wrap;
     } else if (type === 'filas') {
       wrap.appendChild(filas(obj, key, f[4]));
       return wrap;
@@ -981,7 +1134,7 @@
   }
 
   /* Agrupa los campos de color en una cuadrícula compacta */
-  var WIDE = ['textarea', 'lista', 'media', 'filas', 'items'];
+  var WIDE = ['textarea', 'lista', 'media', 'filas', 'items', 'eventos_lista'];
   function fieldsInto(container, obj, fields) {
     var form = el('div', { className: 'fields' });
     container.appendChild(form);
@@ -1054,7 +1207,7 @@
   document.getElementById('add-block').addEventListener('click', function(){
     var b = JSON.parse(JSON.stringify(BLOCKS[sel.value][2]));
     b.tipo = sel.value;
-    if (b.tipo === 'encuesta') b.id = Date.now().toString(36);
+    if (b.tipo === 'encuesta' || b.tipo === 'disponibilidad') b.id = Date.now().toString(36);
     cfg.secciones.push(b);
     renderBlocks();
   });

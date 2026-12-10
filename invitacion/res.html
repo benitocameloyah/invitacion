@@ -424,6 +424,29 @@
         pending.map(function(g){ return esc(g.nombre); }).join(' · ') + '</div></div>';
     }
 
+    /* Disponibilidad */
+    (ev.secciones || []).forEach(function(b, i){
+      if (b.tipo !== 'disponibilidad') return;
+      var id = b.id || String(i), dateCounts = {}, total = 0;
+      list.forEach(function(r){
+        if (r.tipo !== 'disponibilidad' || r.id !== id) return;
+        total++;
+        (r.fechas || []).forEach(function(f){ dateCounts[f] = (dateCounts[f] || 0) + 1; });
+      });
+      var DIAS  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      var MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      var sorted = Object.keys(dateCounts).sort(function(a, x){ return dateCounts[x] - dateCounts[a]; });
+      right += '<div class="card"><div class="card-label">Disponibilidad — ' + esc(b.titulo || 'Calendario') + '</div>' +
+        (sorted.length ? sorted.map(function(f){
+          var dt = new Date(f + 'T12:00:00');
+          var label = DIAS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MESES[dt.getMonth()];
+          var c = dateCounts[f];
+          return '<div class="poll-row"><span>' + esc(label) + '</span><span>' + c + ' · ' + pct(c, total) + '%</span></div>' +
+                 '<div class="poll-bar"><i style="width:' + pct(c, total) + '%"></i></div>';
+        }).join('') : '<div class="resp-empty">Nadie ha seleccionado fecha todavía.</div>') +
+        '<div class="resp-fecha" style="margin-top:12px">' + total + ' respuesta' + (total !== 1 ? 's' : '') + '</div></div>';
+    });
+
     /* Encuestas */
     (ev.secciones || []).forEach(function(b, i){
       if (b.tipo !== 'encuesta') return;

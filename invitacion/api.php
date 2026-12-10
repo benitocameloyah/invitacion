@@ -91,6 +91,19 @@ $e      = $_GET['e'] ?? '';
 
 /* ══════════ ADMIN ══════════ */
 
+/* Evento de inicio (página principal sin ?e=) */
+if (isset($_GET['inicio'])) {
+    if ($method === 'POST') {
+        requireAdmin();
+        $body = json_decode(file_get_contents('php://input'), true) ?: [];
+        $slug = $body['slug'] ?? '';
+        writeData("$dataDir/inicio.php", $slug === '' ? null : $slug);
+        out(['ok' => true]);
+    }
+    $val = readData("$dataDir/inicio.php");
+    out(['slug' => is_string($val) ? $val : null]);
+}
+
 /* Lista de eventos (también sirve para validar la contraseña) */
 if (isset($_GET['eventos'])) {
     requireAdmin();
@@ -305,6 +318,10 @@ if ($tipo === 'rsvp' && in_array($data['choice'] ?? '', ['yes', 'no'], true)) {
 } elseif ($tipo === 'encuesta' && is_array($data['respuesta'] ?? null) && $data['respuesta']) {
     $entry = ['tipo' => 'encuesta', 'id' => str($data['id'] ?? '', 40),
               'respuesta' => array_map(fn($r) => str($r, 200), array_slice($data['respuesta'], 0, 20))];
+} elseif ($tipo === 'disponibilidad' && is_array($data['fechas'] ?? null) && $data['fechas']) {
+    $fechas = array_filter(array_slice($data['fechas'], 0, 30), fn($f) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $f));
+    $entry  = ['tipo' => 'disponibilidad', 'id' => str($data['id'] ?? '', 40),
+               'fechas' => array_values($fechas)];
 } else {
     out(['ok' => false], 400);
 }
